@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>¡Un salto de manos y estrellas! — Leo &amp; Max</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Top HUD -->
+    <header id="hud">
+      <div class="hud-left">
+        <div class="hud-pill" title="Vidas">
+          <span class="hud-icon">❤️</span>
+          <span id="hud-lives">3</span>
+        </div>
+        <div class="hud-pill" title="Estrellas">
+          <span class="hud-icon">⭐</span>
+          <span id="hud-stars">0</span>
+        </div>
+        <div class="hud-pill" title="Puntos">
+          <span class="hud-icon">✨</span>
+          <span id="hud-score">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <span id="hud-planet">🪐 Planeta 1: Arcoíris</span>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-dictionary" class="hud-btn" title="Diccionario LSC &amp; Inglés">
+          🤟 <span class="btn-label">Señas (<span id="hud-signs-count">0</span>/12)</span>
+        </button>
+        <button id="btn-toggle-controls" class="hud-btn" title="Mostrar/Ocultar controles táctiles">
+          🎮
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Sonido On/Off">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main id="stage-container">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <!-- Start Screen Overlay -->
+      <section id="overlay-start" class="overlay active">
+        <div class="modal-card start-card">
+          <div class="badge-universe">✨ AVENTURA LSC &amp; INGLÉS ✨</div>
+          <h1 class="game-title">¡Un salto de manos y estrellas!</h1>
+          <p class="story-text">
+            Viaja entre planetas de colores junto a <strong>Leo</strong>, un profe alegre que habla
+            <strong>Lengua de Señas Colombiana (LSC)</strong> e <strong>inglés</strong>, y su fiel perrito
+            Schnauzer espacial <strong>Max</strong>.
+          </p>
+          <div class="story-highlights">
+            <div class="highlight-item">⭐ Recoge estrellas brillantes</div>
+            <div class="highlight-item">🔫 Dispara a meteoros traviesos</div>
+            <div class="highlight-item">🤟 Descubre señas mágicas en los bloques</div>
+          </div>
+
+          <div class="controls-guide">
+            <div class="guide-box">
+              <strong>💻 Web (PC):</strong>
+              <span>Flechas ⬅️ ➡️ ⬆️ ⬇️ para moverte y saltar · <strong>Clic Izquierdo</strong> para disparar</span>
+            </div>
+            <div class="guide-box">
+              <strong>📱 Móvil:</strong>
+              <span>Usa los botones direccionales y el botón de disparo en pantalla</span>
+            </div>
+          </div>
+
+          <button id="btn-play" class="primary-btn">🚀 ¡A Jugar! / Let's Play!</button>
+        </div>
+      </section>
+
+      <!-- Magic Sign Discovery Modal -->
+      <section id="overlay-sign" class="overlay">
+        <div class="modal-card sign-card">
+          <div class="badge-magic">🤟 ¡SEÑA MÁGICA DESCUBIERTA! ✨</div>
+          <div class="sign-visual-box" id="sign-svg-container"></div>
+          <div class="sign-words">
+            <div class="word-block es">
+              <span class="lang-tag">🇨🇴 Español / LSC</span>
+              <h2 id="sign-word-es">Hola</h2>
+            </div>
+            <div class="word-divider">↔️</div>
+            <div class="word-block en">
+              <span class="lang-tag">🇺🇸 English</span>
+              <h2 id="sign-word-en">Hello</h2>
+            </div>
+          </div>
+          <p id="sign-description" class="sign-desc"></p>
+          <div class="sign-actions">
+            <button id="btn-speak-en" class="secondary-btn">🔊 Escuchar en Inglés</button>
+            <button id="btn-speak-es" class="secondary-btn">🔊 Escuchar en Español</button>
+            <button id="btn-continue-sign" class="primary-btn">¡Seguir Saltando! ➡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LSC Dictionary Modal -->
+      <section id="overlay-dictionary" class="overlay">
+        <div class="modal-card dict-card">
+          <div class="dict-header">
+            <h2>🤟 Álbum de Señas Mágicas</h2>
+            <button id="btn-close-dict" class="close-btn">✖</button>
+          </div>
+          <p class="dict-subtitle">¡Golpea los bloques brillantes <strong>?</strong> para desbloquear todas las señas en LSC e Inglés!</p>
+          <div id="dict-grid" class="dict-grid"></div>
+        </div>
+      </section>
+
+      <!-- Level Complete / Victory / Game Over Modal -->
+      <section id="overlay-end" class="overlay">
+        <div class="modal-card end-card">
+          <div id="end-badge" class="badge-magic">🌟 ¡PLANETA COMPLETADO! 🌟</div>
+          <h2 id="end-title">¡Lo lograron, Leo y Max!</h2>
+          <p id="end-message">¡Porque aprender y jugar juntos es la mejor aventura del universo!</p>
+          <div class="end-stats">
+            <div class="stat-box"><span>⭐ Estrellas</span><strong id="end-stars">0</strong></div>
+            <div class="stat-box"><span>✨ Puntos</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>🤟 Señas</span><strong id="end-signs">0/12</strong></div>
+          </div>
+          <button id="btn-end-action" class="primary-btn">Siguiente Planeta 🚀</button>
+        </div>
+      </section>
+
+      <!-- On-Screen Mobile Controls -->
+      <div id="mobile-controls" class="mobile-controls" aria-label="Controles táctiles">
+        <div class="dpad-cluster">
+          <button class="ctrl-btn dpad-up" data-action="up" aria-label="Arriba / Saltar">▲</button>
+          <div class="dpad-middle">
+            <button class="ctrl-btn dpad-left" data-action="left" aria-label="Izquierda">◀</button>
+            <button class="ctrl-btn dpad-down" data-action="down" aria-label="Abajo">▼</button>
+            <button class="ctrl-btn dpad-right" data-action="right" aria-label="Derecha">▶</button>
+          </div>
+        </div>
+
+        <div class="action-cluster">
+          <button class="ctrl-btn shoot-btn" data-action="shoot" aria-label="Atacar / Disparar">
+            <span class="shoot-icon">🔫</span>
+            <span class="shoot-label">ATACAR</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
